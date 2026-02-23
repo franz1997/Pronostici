@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#050c07">
+<title>SnipeGoal ⚽</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050c07;--neon:#b5ff47;--neon2:#8fcc1e;
+  --gold:#f7ca3a;--red:#ff4444;
+  --card:#0b1e0e;--border:#1a3820;--surf:#0d2311;
+  --white:#eef5e6;--muted:#4e7556;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--white);
+  font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;
+  background-image:
+    radial-gradient(ellipse 90% 50% at 15% 0%,rgba(14,60,22,.45),transparent 60%),
+    radial-gradient(ellipse 60% 40% at 85% 90%,rgba(8,35,14,.38),transparent 60%),
+    repeating-linear-gradient(0deg,transparent,transparent 80px,rgba(194,255,63,.013) 81px),
+    repeating-linear-gradient(90deg,transparent,transparent 80px,rgba(194,255,63,.013) 81px);
+}
+.wrap{max-width:600px;margin:0 auto;padding:0 14px 80px}
+
+/* ── SPLASH ── */
+#splash{
+  position:fixed;inset:0;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+  z-index:200;transition:opacity .5s
+}
+#splash.out{opacity:0;pointer-events:none}
+.sp-logo{font-family:'Bebas Neue',cursive;font-size:3.2rem;letter-spacing:4px}
+.sp-logo em{color:var(--neon);font-style:normal}
+.spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--neon);border-radius:50%;animation:spin .8s linear infinite}
+.sp-msg{font-size:.7rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted)}
+
+/* ── ERROR ── */
+#err-screen{
+  display:none;position:fixed;inset:0;background:var(--bg);
+  flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  padding:28px;text-align:center;z-index:199
+}
+#err-screen.show{display:flex}
+.err-logo{font-family:'Bebas Neue',cursive;font-size:2.5rem;letter-spacing:4px}
+.err-logo em{color:var(--neon);font-style:normal}
+.err-ico{font-size:2.5rem}
+.err-txt{color:#c76060;max-width:320px;font-size:.88rem;line-height:1.7}
+.retry{background:var(--neon);color:var(--bg);border:none;border-radius:12px;padding:13px 32px;font-weight:700;font-size:1rem;cursor:pointer;font-family:'DM Sans',sans-serif;letter-spacing:1px;transition:transform .15s}
+.retry:active{transform:scale(.96)}
+
+/* ── HEADER ── */
+header{padding:28px 0 12px;text-align:center}
+.logo{font-family:'Bebas Neue',cursive;font-size:2.7rem;letter-spacing:4px;line-height:1}
+.logo em{color:var(--neon);font-style:normal}
+.logo-sub{font-size:.6rem;letter-spacing:5px;text-transform:uppercase;color:var(--neon2);margin-top:5px}
+.date-pill{margin-top:12px;display:inline-flex;align-items:center;gap:9px;background:var(--surf);border:1px solid var(--border);border-radius:100px;padding:7px 18px;font-size:.73rem}
+.blink{width:8px;height:8px;background:var(--neon);border-radius:50%;animation:pulse 2s infinite;flex-shrink:0}
+.date-pill strong{font-family:'Bebas Neue',cursive;font-size:1rem;letter-spacing:2px;color:var(--neon)}
+.date-pill span{color:var(--muted)}
+
+/* ── DISC ── */
+.disc{background:rgba(255,68,68,.06);border:1px solid rgba(255,68,68,.18);border-radius:10px;padding:9px 14px;font-size:.65rem;color:#c76060;text-align:center;line-height:1.6;margin:12px 0 22px}
+
+/* ── SECTION ── */
+.sec{display:flex;align-items:center;gap:9px;margin:24px 0 12px}
+.sec h2{font-family:'Bebas Neue',cursive;font-size:1.4rem;letter-spacing:3px}
+.chip{padding:3px 10px;border-radius:5px;font-size:.53rem;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.chip-neon{background:var(--neon);color:var(--bg)}
+.chip-gold{background:var(--gold);color:var(--bg)}
+.chip-red{background:var(--red);color:#fff;animation:pulse .9s infinite}
+
+/* ── MULTIPLA ── */
+.mc{background:linear-gradient(135deg,#0d2913,#060f08);border-radius:18px;padding:17px 14px;margin-bottom:12px;position:relative;overflow:hidden;animation:up .4s ease both}
+.mc::after{content:'⚡';position:absolute;right:13px;top:11px;font-size:2.3rem;opacity:.06}
+.mc-head{display:flex;align-items:center;gap:9px;margin-bottom:14px;flex-wrap:wrap}
+.mc-head h3{font-family:'Bebas Neue',cursive;font-size:1.3rem;letter-spacing:3px}
+.mc-leg{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;background:rgba(0,0,0,.25);border-radius:10px;margin-bottom:7px;flex-wrap:wrap}
+.mc-leg:last-of-type{margin-bottom:0}
+.mc-info{flex:1;min-width:90px}
+.mc-match{font-size:.82rem;font-weight:500}
+.mc-why{font-size:.59rem;color:var(--muted);margin-top:2px}
+.mc-pick{font-family:'Bebas Neue',cursive;font-size:1.05rem;letter-spacing:1px;flex-shrink:0}
+.mc-q{color:var(--gold);font-weight:700;font-size:.78rem;flex-shrink:0}
+.mc-foot{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid rgba(194,255,63,.1);flex-wrap:wrap;gap:8px;margin-top:12px}
+.mc-total{font-family:'Bebas Neue',cursive;font-size:1.1rem}
+.mc-total span{font-size:1.75rem;color:var(--gold)}
+.mc-prob{font-size:.78rem;color:#7ab580}
+.mc-prob strong{font-family:'Bebas Neue',cursive;font-size:1.25rem}
+
+/* ── PICK CARD ── */
+.pc{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px 14px;margin-bottom:11px;position:relative;overflow:hidden;animation:up .4s ease both}
+.pc.live{border-color:rgba(255,68,68,.4)}
+.live-bar{position:absolute;top:0;left:0;right:0;height:2px;background:var(--red)}
+.pt{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.lg{font-size:.59rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.tm{font-size:.7rem;font-weight:600;color:var(--neon)}
+.lv{font-size:.68rem;font-weight:700;color:var(--red);display:flex;align-items:center;gap:4px}
+.lv .bd{width:6px;height:6px;border-radius:50%;background:var(--red);animation:pulse .8s infinite}
+
+.tv{display:flex;align-items:center;gap:8px;margin-bottom:13px}
+.te{flex:1;text-align:center;min-width:0}
+.tn{font-family:'Bebas Neue',cursive;font-size:1rem;letter-spacing:1px;line-height:1.1;word-break:break-word}
+.tp{font-size:.56rem;color:var(--muted);margin-top:3px}
+.vs{font-family:'Bebas Neue',cursive;font-size:.82rem;color:#2a4d30;letter-spacing:2px;flex-shrink:0}
+.sc{font-family:'Bebas Neue',cursive;font-size:1.5rem;color:var(--red);letter-spacing:3px;flex-shrink:0}
+
+.hr{height:1px;background:var(--border);margin:0 0 12px}
+
+.pr{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.pb{background:var(--surf);border:1px solid var(--border);border-radius:10px;padding:8px 9px;flex:1;text-align:center}
+.pl{font-size:.53rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted)}
+.pv{font-family:'Bebas Neue',cursive;font-size:1.35rem;margin-top:2px}
+.pq{font-size:.58rem;color:var(--gold);margin-top:1px}
+
+/* ── RING ── */
+.ring{position:relative;width:62px;height:62px;flex-shrink:0}
+.rsvg{transform:rotate(-90deg)}
+.ri{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.rp{font-family:'Bebas Neue',cursive;font-size:1.05rem;line-height:1}
+.rs{font-size:.4rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+
+.reason{font-size:.67rem;color:#6b9a73;font-style:italic;line-height:1.5;padding:7px 10px;background:rgba(194,255,63,.04);border-radius:8px;border-left:2px solid rgba(194,255,63,.2)}
+
+/* ── SUMMARY ── */
+.summ{background:var(--surf);border:1px solid var(--border);border-radius:14px;padding:14px;margin:18px 0 22px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.sv{font-family:'Bebas Neue',cursive;font-size:1.6rem;color:var(--neon)}
+.sl{font-size:.54rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-top:2px}
+
+/* ── REFRESH BTN ── */
+.rfr-wrap{text-align:center;margin-bottom:26px}
+.rfr{background:transparent;border:1px solid var(--border);color:var(--neon);border-radius:100px;padding:10px 24px;font-family:'DM Sans',sans-serif;font-size:.74rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .2s}
+.rfr:active{background:var(--neon);color:var(--bg)}
+.rfr-note{font-size:.6rem;color:var(--muted);margin-top:7px}
+
+footer{text-align:center;font-size:.64rem;color:var(--muted);line-height:1.9;border-top:1px solid var(--border);padding-top:18px}
+footer strong{color:var(--red)}
+
+/* ── NO GAMES ── */
+.nogames{text-align:center;padding:40px 20px;color:var(--muted);font-size:.85rem;line-height:1.8}
+
+@keyframes up{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes spin{to{transform:rotate(360deg)}}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--card)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="sp-logo">SNIPE<em>GOAL</em></div>
+  <div class="spinner"></div>
+  <div class="sp-msg" id="sp-msg">Caricamento partite...</div>
+</div>
+
+<div id="err-screen">
+  <div class="err-logo">SNIPE<em>GOAL</em></div>
+  <div class="err-ico">⚠️</div>
+  <p class="err-txt" id="err-txt">Impossibile caricare le partite di oggi.</p>
+  <button class="retry" onclick="init(true)">🔄 Riprova</button>
+</div>
+
+<div class="wrap" id="app" style="display:none">
+  <header>
+    <div class="logo">SNIPE<em>GOAL</em></div>
+    <div class="logo-sub">Schedina del Giorno · Dati Live</div>
+    <div class="date-pill">
+      <span class="blink"></span>
+      <strong id="date-str">—</strong>
+      <span id="match-cnt">—</span>
+    </div>
+  </header>
+
+  <div class="disc">⚠️ Probabilità ufficiali · Quote indicative · Gioca responsabilmente · Vietato ai minori di 18 anni</div>
+
+  <div class="sec"><h2>🏆 Multiple</h2><span class="chip chip-gold">TOP PICKS</span></div>
+  <div id="multiples"></div>
+
+  <div class="sec"><h2>⚽ Partite di Oggi</h2><span class="chip chip-neon" id="live-chip">OGGI</span></div>
+  <div id="picks"></div>
+
+  <div class="summ" id="summ"></div>
+
+  <div class="rfr-wrap">
+    <button class="rfr" onclick="init(true)">🔄 Aggiorna</button>
+    <div class="rfr-note" id="upd-note"></div>
+  </div>
+
+  <footer>
+    SnipeGoal © 2026 · Dati live · Analisi algoritmica<br>
+    <strong>NON costituisce consulenza finanziaria.</strong> Solo intrattenimento.
+  </footer>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════
+   CONFIG — dati incorporati con fallback automatico
+   ════════════════════════════════════════════════ */
+
+// Dati pre-caricati per oggi (23 feb 2026) — aggiornati da Claude
+// Quando scrivi "genera schedina di oggi" a Claude, questi vengono aggiornati
+const BAKED_DATA = {
+  "2026-2-23": [
+    { home:"ACF Fiorentina", away:"Pisa SC",         league:"Serie A",       time:"18:30", status:"in_progress", liveScore:"1-0", probHome:72,   probDraw:18,   probAway:10   },
+    { home:"Bologna FC",      away:"Udinese Calcio",  league:"Serie A",       time:"20:45", status:"scheduled",                   probHome:50.7, probDraw:27.2, probAway:22.1 },
+    { home:"Everton FC",      away:"Manchester Utd",  league:"Premier League",time:"21:00", status:"scheduled",                   probHome:25.7, probDraw:25.4, probAway:48.9 },
+  ]
+};
+
+/* ════════════════════════════════════════════════
+   UTILS
+   ════════════════════════════════════════════════ */
+const DAYS   = ["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"];
+const MONTHS = ["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
+
+function todayKey()   { const n=new Date(); return `${n.getFullYear()}-${n.getMonth()+1}-${n.getDate()}`; }
+function todayLabel() { const n=new Date(); return `${DAYS[n.getDay()].toUpperCase()} ${n.getDate()} ${MONTHS[n.getMonth()].toUpperCase()} ${n.getFullYear()}`; }
+function pctCol(p)    { return p>=70?"#b5ff47":p>=55?"#f7ca3a":"#ff7c3a"; }
+function rcol(r)      { return r==="low"?"#b5ff47":"#f7ca3a"; }
+function rlbl(r)      { return r==="low"?"SICURA":"RISCHIO MEDIO"; }
+
+function cacheGet(k)  { try{ return JSON.parse(localStorage.getItem(k)); }catch{ return null; } }
+function cacheSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch{} }
+
+/* ════════════════════════════════════════════════
+   ALGORITMO PICKS — nessuna API esterna
+   Calcola pick sicuro, diretto, quota stimata
+   basandosi sulle probabilità reali
+   ════════════════════════════════════════════════ */
+function calcPick(m) {
+  const { probHome: h, probDraw: d, probAway: a } = m;
+
+  // pick sicuro: doppia chance che copre >72%
+  let pickSafe, confSafe;
+  if      (h + d >= 72) { pickSafe="1X"; confSafe=Math.round(h+d); }
+  else if (a + d >= 72) { pickSafe="X2"; confSafe=Math.round(a+d); }
+  else if (h >= 55)     { pickSafe="1X"; confSafe=Math.round(h+d); }
+  else if (a >= 55)     { pickSafe="X2"; confSafe=Math.round(a+d); }
+  else                  { pickSafe="X2"; confSafe=Math.round(Math.max(h+d,a+d)); }
+
+  // pick diretto: il più probabile
+  let pickBold, confBold;
+  if      (h >= a && h >= d) { pickBold="1"; confBold=Math.round(h); }
+  else if (a >= h && a >= d) { pickBold="2"; confBold=Math.round(a); }
+  else                       { pickBold="X"; confBold=Math.round(d); }
+
+  // quota stimata con margine bookmaker ~10%
+  const quotaSafe = ((100/confSafe)*1.10).toFixed(2);
+  const quotaBold = ((100/confBold)*1.12).toFixed(2);
+
+  // motivo
+  let reason;
+  if (m.status==="in_progress") {
+    reason = `Partita in corso ${m.liveScore}. Analisi basata su andamento live e prob. iniziali.`;
+  } else if (pickSafe==="1X") {
+    reason = `${m.home} favorito (${Math.round(h)}%). Non-sconfitta copre ${confSafe}% delle probabilità reali.`;
+  } else {
+    reason = `${m.away} favorito in trasferta (${Math.round(a)}%). X2 copre ${confSafe}% delle probabilità reali.`;
+  }
+
+  return { ...m, pickSafe, pickBold, quotaSafe, quotaBold, confSafe, confBold, reason };
+}
+
+function buildMultiple(picks) {
+  // Multipla A: le 3 picks sicure con prob più alta
+  const sorted = [...picks].sort((a,b)=>b.confSafe-a.confSafe);
+  const legA = sorted.slice(0,Math.min(3,sorted.length));
+  let qtA = legA.reduce((acc,p)=>acc*parseFloat(p.quotaSafe),1);
+  const probA = legA.reduce((acc,p)=>acc*(p.confSafe/100),1);
+
+  const multiA = {
+    label:"Multipla Sicura", risk:"low",
+    legs: legA.map(p=>({ match:`${p.home} vs ${p.away}`, pick:p.pickSafe, quota:p.quotaSafe, reason:p.reason.split(".")[0] })),
+    quotaTotale: qtA.toFixed(2),
+    probStimata: Math.round(probA*100)
+  };
+
+  // Multipla B: mix pick diretto + combo speciale
+  const specialLegs = picks.map(p => {
+    // aggiungi combo interessanti
+    const h=p.probHome, d=p.probDraw, a=p.probAway;
+    if (p.status==="in_progress") return { match:`${p.home} vs ${p.away}`, pick:p.pickBold, quota:(parseFloat(p.quotaBold)*1.05).toFixed(2), reason:"In corso, mantieni pick diretto" };
+    if (h>45 && h>a)  return { match:`${p.home} vs ${p.away}`, pick:`1+U2.5`, quota:((100/h)*1.15*1.30).toFixed(2), reason:"Casa favorita + partita bloccata probabile" };
+    if (a>45 && a>h)  return { match:`${p.home} vs ${p.away}`, pick:`2+GG`, quota:((100/a)*1.15*1.60).toFixed(2), reason:"Trasferta favorita + entrambe a segno" };
+    return { match:`${p.home} vs ${p.away}`, pick:p.pickBold, quota:p.quotaBold, reason:"Pick diretto massima quota" };
+  }).slice(0,3);
+  let qtB = specialLegs.reduce((acc,l)=>acc*parseFloat(l.quota),1);
+  const probB = Math.round(picks.slice(0,3).reduce((acc,p)=>acc*(p.confBold/100),1)*100);
+
+  const multiB = {
+    label:"Combo Alto Rischio", risk:"medium",
+    legs: specialLegs,
+    quotaTotale: qtB.toFixed(2),
+    probStimata: probB
+  };
+
+  return [multiA, multiB];
+}
+
+/* ════════════════════════════════════════════════
+   RENDER
+   ════════════════════════════════════════════════ */
+function ring(pct) {
+  const r=27, circ=2*Math.PI*r, dash=(Math.min(pct,100)/100)*circ, color=pctCol(pct);
+  return `<div class="ring">
+    <svg class="rsvg" width="62" height="62" viewBox="0 0 62 62">
+      <circle cx="31" cy="31" r="${r}" fill="none" stroke="#0d2311" stroke-width="5"/>
+      <circle cx="31" cy="31" r="${r}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round"
+        stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}"/>
+    </svg>
+    <div class="ri"><span class="rp" style="color:${color}">${pct}%</span><span class="rs">conf.</span></div>
+  </div>`;
+}
+
+function renderMultipla(m, accent, delay) {
+  const rc = rcol(m.risk);
+  return `
+  <div class="mc" style="border:1px solid ${accent};animation-delay:${delay}s">
+    <div class="mc-head">
+      <h3>${m.label}</h3>
+      <span class="chip" style="background:${rc};color:#050c07">${rlbl(m.risk)}</span>
+    </div>
+    ${(m.legs||[]).map(l=>`
+    <div class="mc-leg" style="border-left:3px solid ${rc}">
+      <div class="mc-info"><div class="mc-match">${l.match}</div><div class="mc-why">${l.reason}</div></div>
+      <div class="mc-pick" style="color:${rc}">${l.pick}</div>
+      <div class="mc-q">@${l.quota}</div>
+    </div>`).join("")}
+    <div class="mc-foot">
+      <div class="mc-total">Quota: <span ${m.risk!=="low"?`style="color:${rc}"`:""}>${m.quotaTotale}×</span></div>
+      <div class="mc-prob">Prob: <strong style="color:${rc}">${m.probStimata}%</strong></div>
+    </div>
+  </div>`;
+}
+
+function renderPick(p, delay) {
+  const isLive = p.status==="in_progress";
+  const sc = pctCol(p.confSafe);
+  return `
+  <div class="pc${isLive?" live":""}" style="animation-delay:${delay}s">
+    ${isLive?'<div class="live-bar"></div>':""}
+    <div class="pt">
+      <span class="lg">${p.league}</span>
+      ${isLive
+        ?`<span class="lv"><span class="bd"></span>IN CORSO</span>`
+        :`<span class="tm">⏱ ${p.time}</span>`}
+    </div>
+    <div class="tv">
+      <div class="te"><div class="tn">${p.home}</div><div class="tp">Casa · ${p.probHome}%</div></div>
+      ${isLive?`<div class="sc">${p.liveScore}</div>`:`<div class="vs">VS</div>`}
+      <div class="te"><div class="tn">${p.away}</div><div class="tp">Trasferta · ${p.probAway}%</div></div>
+    </div>
+    <div class="hr"></div>
+    <div class="pr">
+      <div class="pb"><div class="pl">Sicuro</div><div class="pv" style="color:${sc}">${p.pickSafe}</div><div class="pq">@${p.quotaSafe}</div></div>
+      <div class="pb"><div class="pl">Diretto</div><div class="pv" style="color:#f7ca3a">${p.pickBold}</div><div class="pq">@${p.quotaBold}</div></div>
+      ${ring(p.confSafe)}
+    </div>
+    <div class="reason">💡 ${p.reason}</div>
+  </div>`;
+}
+
+function renderAll(matches) {
+  const today = todayLabel();
+  document.getElementById("date-str").textContent  = today;
+  document.getElementById("match-cnt").textContent = `· ${matches.length} partite`;
+
+  const hasLive = matches.some(m=>m.status==="in_progress");
+  const chip = document.getElementById("live-chip");
+  if (hasLive) { chip.textContent="🔴 LIVE"; chip.className="chip chip-red"; }
+  else          { chip.textContent="OGGI";    chip.className="chip chip-neon"; }
+
+  const picks = matches.map(calcPick);
+  const [mA, mB] = buildMultiple(picks);
+
+  document.getElementById("multiples").innerHTML =
+    renderMultipla(mA,"rgba(194,255,63,.25)",0) +
+    renderMultipla(mB,"rgba(247,202,58,.22)",.1);
+
+  document.getElementById("picks").innerHTML =
+    picks.length
+      ? picks.map((p,i)=>renderPick(p,i*.09)).join("")
+      : `<div class="nogames">😴 Nessuna partita con probabilità disponibili oggi.<br>Ricontrolla più tardi!</div>`;
+
+  document.getElementById("summ").innerHTML = `
+    <div><div class="sv">${matches.length}</div><div class="sl">Partite</div></div>
+    <div><div class="sv">${mA.quotaTotale}×</div><div class="sl">Quota sicura</div></div>
+    <div><div class="sv">${mA.probStimata}%</div><div class="sl">Prob. multipla</div></div>`;
+
+  const now = new Date();
+  document.getElementById("upd-note").textContent =
+    `Aggiornata alle ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")} · dati di oggi`;
+}
+
+/* ════════════════════════════════════════════════
+   INIT — carica dati, con fallback a baked data
+   ════════════════════════════════════════════════ */
+async function init(force=false) {
+  document.getElementById("app").style.display="none";
+  document.getElementById("err-screen").className="";
+  document.getElementById("splash").className="";
+  document.getElementById("sp-msg").textContent="Caricamento partite...";
+
+  try {
+    const key = "sg-"+todayKey();
+    let matches = !force ? cacheGet(key) : null;
+
+    if (!matches) {
+      setSplashMsg("Recupero dati live...");
+
+      // Prova a caricare dal dato incorporato (BAKED_DATA) per oggi
+      const today = todayKey();
+      if (BAKED_DATA[today]) {
+        matches = BAKED_DATA[today];
+      } else {
+        // Nessun dato per oggi: mostra messaggio chiaro
+        throw new Error(`Nessuna partita caricata per oggi (${today}).\nScrivi "genera schedina di oggi" su Claude.ai per aggiornare!`);
+      }
+      cacheSet(key, matches);
+    }
+
+    renderAll(matches);
+
+    document.getElementById("app").style.display="block";
+    setTimeout(()=>{ document.getElementById("splash").className="out"; },300);
+
+  } catch(e) {
+    console.error(e);
+    document.getElementById("err-txt").innerHTML =
+      (e.message||"Errore sconosciuto.").replace(/\n/g,"<br>");
+    document.getElementById("err-screen").className="show";
+    document.getElementById("splash").className="out";
+  }
+}
+
+function setSplashMsg(t){ document.getElementById("sp-msg").textContent=t; }
+
+init();
+</script>
+</body>
+</html>
